@@ -13,7 +13,7 @@ const STORAGE_KEY = "life_dashboard_home_v1";
 const defaultHomeData = {
   profile: {
     title: "生活仪表盘",
-    name: "赵一沣",
+    name: "梦入酒",
     motto: "大家好呀，今天来点大家想看的东西",
     level: 1,
     exp: 0,

@@ -117,7 +117,7 @@ export default function Diary() {
           </div>
           <div>
             <div style={styles.title}>日记 / 记录</div>
-            <div style={styles.sub}>像 Notion 正经人谁写日记啊</div>
+            <div style={styles.sub}> 正经人谁写日记啊</div>
           </div>
         </div>
       </div>
