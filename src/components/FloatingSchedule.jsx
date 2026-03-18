@@ -27,7 +27,7 @@ export default function FloatingSchedule({
           </div>
           <div style={styles.headerText}>
             <div style={styles.title}>每日日程</div>
-            <div style={styles.sub}>轻量悬浮，不抢主界面</div>
+            <div style={styles.sub}>你沣哥的大表就是好用啊我看</div>
           </div>
         </div>
 

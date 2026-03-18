@@ -141,7 +141,7 @@ export default function Calendar() {
           </div>
           <div>
             <div style={styles.title}>日历查询器</div>
-            <div style={styles.sub}>时间节点和月历查询都放在这里</div>
+            <div style={styles.sub}>时间节点和月历查询</div>
           </div>
         </div>
 
