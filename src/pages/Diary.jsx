@@ -3,6 +3,18 @@ import { NotebookPen, Plus, Trash2 } from "lucide-react";
 
 const STORAGE_KEY = "life_dashboard_diary_v1";
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  return isMobile;
+}
+
 const defaultDiaryData = {
   entries: [
     {
@@ -52,6 +64,7 @@ function getSavedDiaryData() {
 
 export default function Diary() {
   const [data, setData] = useState(getSavedDiaryData);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -115,21 +128,33 @@ export default function Diary() {
           <div style={styles.iconWrap}>
             <NotebookPen size={18} />
           </div>
-          <div>
-            <div style={styles.title}>日记 / 记录</div>
-            <div style={styles.sub}> 正经人谁写日记啊</div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ ...styles.title, ...(isMobile ? styles.titleMobile : {}) }}>
+              日记 / 记录
+            </div>
+            <div style={styles.sub}>正经人谁写日记啊</div>
           </div>
         </div>
       </div>
 
-      <div style={styles.layout}>
+      <div
+        style={{
+          ...styles.layout,
+          ...(isMobile ? styles.layoutMobile : {}),
+        }}
+      >
         <div style={styles.sidebar}>
           <button style={styles.addButton} onClick={addEntry}>
             <Plus size={16} />
             新建日记
           </button>
 
-          <div style={styles.entryList}>
+          <div
+            style={{
+              ...styles.entryList,
+              ...(isMobile ? styles.entryListMobile : {}),
+            }}
+          >
             {entries.map((entry) => (
               <div
                 key={entry.id}
@@ -168,11 +193,19 @@ export default function Diary() {
                 onChange={(e) =>
                   updateEntry(selectedEntry.id, "title", e.target.value)
                 }
-                style={styles.editorTitle}
+                style={{
+                  ...styles.editorTitle,
+                  ...(isMobile ? styles.editorTitleMobile : {}),
+                }}
               />
 
-              <div style={styles.metaRow}>
-                <div style={{ flex: 1 }}>
+              <div
+                style={{
+                  ...styles.metaRow,
+                  ...(isMobile ? styles.metaRowMobile : {}),
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={styles.label}>日期</div>
                   <input
                     type="date"
@@ -184,7 +217,7 @@ export default function Diary() {
                   />
                 </div>
 
-                <div style={{ flex: 2 }}>
+                <div style={{ flex: 2, minWidth: 0 }}>
                   <div style={styles.label}>标签</div>
                   <input
                     value={selectedEntry.tags}
@@ -202,7 +235,10 @@ export default function Diary() {
                 onChange={(e) =>
                   updateEntry(selectedEntry.id, "content", e.target.value)
                 }
-                style={styles.contentInput}
+                style={{
+                  ...styles.contentInput,
+                  ...(isMobile ? styles.contentInputMobile : {}),
+                }}
                 placeholder="写下今天发生的事、你的状态、你的思考……"
               />
             </>
@@ -220,19 +256,25 @@ const styles = {
     display: "flex",
     flexDirection: "column",
     gap: 20,
+    minWidth: 0,
   },
+
   headerCard: {
     background: "rgba(255,255,255,0.9)",
     border: "1px solid #e5e7eb",
     borderRadius: 24,
     padding: 20,
     boxShadow: "0 10px 28px rgba(15,23,42,0.05)",
+    minWidth: 0,
   },
+
   headerTop: {
     display: "flex",
     alignItems: "center",
     gap: 12,
+    minWidth: 0,
   },
+
   iconWrap: {
     width: 38,
     height: 38,
@@ -242,27 +284,45 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
+
   title: {
     fontSize: 24,
     fontWeight: 800,
     color: "#0f172a",
+    lineHeight: 1.2,
   },
+
+  titleMobile: {
+    fontSize: 20,
+  },
+
   sub: {
     fontSize: 13,
     color: "#64748b",
     marginTop: 4,
+    lineHeight: 1.4,
   },
+
   layout: {
     display: "grid",
-    gridTemplateColumns: "300px 1fr",
+    gridTemplateColumns: "300px minmax(0, 1fr)",
     gap: 18,
+    minWidth: 0,
   },
+
+  layoutMobile: {
+    gridTemplateColumns: "1fr",
+  },
+
   sidebar: {
     display: "flex",
     flexDirection: "column",
     gap: 14,
+    minWidth: 0,
   },
+
   addButton: {
     width: "100%",
     border: "none",
@@ -277,13 +337,20 @@ const styles = {
     gap: 8,
     cursor: "pointer",
   },
+
   entryList: {
     display: "flex",
     flexDirection: "column",
     gap: 10,
     maxHeight: "70vh",
     overflowY: "auto",
+    minWidth: 0,
   },
+
+  entryListMobile: {
+    maxHeight: "none",
+  },
+
   entryItem: {
     display: "flex",
     alignItems: "center",
@@ -293,11 +360,14 @@ const styles = {
     borderRadius: 16,
     padding: 12,
     cursor: "pointer",
+    minWidth: 0,
   },
+
   entryItemActive: {
     background: "#eef2ff",
     border: "1px solid #c7d2fe",
   },
+
   entryTitle: {
     fontSize: 15,
     fontWeight: 700,
@@ -306,11 +376,13 @@ const styles = {
     overflow: "hidden",
     textOverflow: "ellipsis",
   },
+
   entryDate: {
     marginTop: 4,
     fontSize: 12,
     color: "#64748b",
   },
+
   editorCard: {
     background: "rgba(255,255,255,0.92)",
     border: "1px solid #e5e7eb",
@@ -318,7 +390,10 @@ const styles = {
     padding: 20,
     boxShadow: "0 10px 28px rgba(15,23,42,0.05)",
     minHeight: 560,
+    minWidth: 0,
+    overflow: "hidden",
   },
+
   editorTitle: {
     width: "100%",
     border: "none",
@@ -327,17 +402,30 @@ const styles = {
     fontSize: 30,
     fontWeight: 800,
     color: "#0f172a",
+    minWidth: 0,
   },
+
+  editorTitleMobile: {
+    fontSize: 24,
+  },
+
   metaRow: {
     marginTop: 18,
     display: "flex",
     gap: 12,
+    minWidth: 0,
   },
+
+  metaRowMobile: {
+    flexDirection: "column",
+  },
+
   label: {
     fontSize: 13,
     color: "#64748b",
     marginBottom: 6,
   },
+
   input: {
     width: "100%",
     border: "1px solid #dbe2ea",
@@ -346,7 +434,9 @@ const styles = {
     fontSize: 14,
     outline: "none",
     background: "white",
+    minWidth: 0,
   },
+
   contentInput: {
     width: "100%",
     minHeight: 380,
@@ -360,12 +450,19 @@ const styles = {
     fontSize: 15,
     lineHeight: 1.7,
     color: "#1e293b",
+    minWidth: 0,
   },
+
+  contentInputMobile: {
+    minHeight: 300,
+  },
+
   emptyText: {
     color: "#64748b",
     fontSize: 15,
     paddingTop: 12,
   },
+
   iconButton: {
     width: 32,
     height: 32,
@@ -375,5 +472,8 @@ const styles = {
     color: "#64748b",
     cursor: "pointer",
     flexShrink: 0,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
 };

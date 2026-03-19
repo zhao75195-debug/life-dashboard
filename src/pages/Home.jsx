@@ -12,7 +12,7 @@ const STORAGE_KEY = "life_dashboard_home_v1";
 
 const defaultHomeData = {
   profile: {
-    title: "生活仪表盘",
+    title: "生活管理器",
     name: "梦入酒",
     motto: "大家好呀，今天来点大家想看的东西",
     level: 1,
@@ -27,20 +27,20 @@ const defaultHomeData = {
     {
       id: crypto.randomUUID(),
       title: "毕业论文 UNET",
-      desc: "6 月前完成，并尽量做到优秀毕业论文水平。",
+      desc: "6 月前完成",
       progress: 20,
       total: 100,
     },
     {
       id: crypto.randomUUID(),
       title: "软件工程补考",
-      desc: "稳步复习，不拖到最后。",
+      desc: "稳步复习。",
       progress: 10,
       total: 100,
     },
     {
       id: crypto.randomUUID(),
-      title: "大数据平台课程",
+      title: "密码学课程",
       desc: "上课、复盘、准备考试。",
       progress: 25,
       total: 100,
@@ -65,7 +65,7 @@ function getSavedHomeData() {
 }
 
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 768);
@@ -334,7 +334,7 @@ export default function Home() {
               <div style={styles.iconWrap}>
                 <CheckSquare size={16} />
               </div>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <div style={styles.sectionTitle}>今日任务</div>
                 <div style={styles.sectionSub}>今天只盯住最重要的几件事</div>
               </div>
@@ -393,9 +393,9 @@ export default function Home() {
             <div style={styles.iconWrap}>
               <BarChart3 size={16} />
             </div>
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div style={styles.sectionTitle}>主线任务</div>
-              <div style={styles.sectionSub}>这里放你真正要推进的大事</div>
+              <div style={styles.sectionSub}>长期目标</div>
             </div>
           </div>
 
@@ -523,24 +523,32 @@ const styles = {
     flexDirection: "column",
     gap: 24,
     paddingRight: 0,
+    minWidth: 0,
   },
+
   heroCard: {
     background: "rgba(255,255,255,0.88)",
     border: "1px solid #e5e7eb",
     borderRadius: 28,
     padding: 24,
     boxShadow: "0 10px 30px rgba(15,23,42,0.06)",
+    minWidth: 0,
+    overflow: "hidden",
   },
+
   heroTop: {
     display: "flex",
     justifyContent: "space-between",
     gap: 20,
     flexWrap: "wrap",
+    minWidth: 0,
   },
+
   heroTopMobile: {
     flexDirection: "column",
     alignItems: "stretch",
   },
+
   bigTitleInput: {
     width: "100%",
     border: "none",
@@ -550,16 +558,22 @@ const styles = {
     fontWeight: 800,
     color: "#0f172a",
     padding: 0,
+    minWidth: 0,
+    lineHeight: 1.2,
   },
+
   bigTitleInputMobile: {
     fontSize: 24,
   },
+
   heroName: {
     marginTop: 8,
     fontSize: 16,
     color: "#475569",
     fontWeight: 600,
+    wordBreak: "break-word",
   },
+
   mottoInput: {
     marginTop: 14,
     width: "100%",
@@ -571,7 +585,9 @@ const styles = {
     outline: "none",
     resize: "vertical",
     fontSize: 14,
+    minWidth: 0,
   },
+
   levelCard: {
     minWidth: 240,
     background: "#0f172a",
@@ -579,11 +595,14 @@ const styles = {
     borderRadius: 22,
     padding: 18,
     alignSelf: "flex-start",
+    flexShrink: 0,
   },
+
   levelCardMobile: {
     minWidth: 0,
     width: "100%",
   },
+
   levelRow: {
     display: "flex",
     alignItems: "center",
@@ -591,63 +610,83 @@ const styles = {
     fontWeight: 700,
     fontSize: 18,
   },
+
   expText: {
     marginTop: 10,
     marginBottom: 10,
     fontSize: 14,
     opacity: 0.9,
   },
+
   statsGrid: {
     marginTop: 20,
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
     gap: 14,
+    minWidth: 0,
   },
+
   statsGridMobile: {
-    gridTemplateColumns: "1fr 1fr",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
   },
+
   statBox: {
     background: "#f8fafc",
     border: "1px solid #e5e7eb",
     borderRadius: 18,
     padding: 16,
+    minWidth: 0,
   },
+
   statLabel: {
     fontSize: 13,
     color: "#64748b",
   },
+
   statValue: {
     marginTop: 8,
     fontSize: 28,
     fontWeight: 800,
     color: "#0f172a",
+    wordBreak: "break-word",
   },
+
   grid: {
     display: "grid",
-    gridTemplateColumns: "360px 1fr",
+    gridTemplateColumns: "360px minmax(0, 1fr)",
     gap: 24,
+    minWidth: 0,
   },
+
   gridMobile: {
     gridTemplateColumns: "1fr",
   },
+
   leftColumn: {
     display: "flex",
     flexDirection: "column",
     gap: 24,
+    minWidth: 0,
   },
+
   card: {
     background: "rgba(255,255,255,0.92)",
     border: "1px solid #e5e7eb",
     borderRadius: 24,
     padding: 20,
     boxShadow: "0 10px 30px rgba(15,23,42,0.05)",
+    minWidth: 0,
+    overflow: "hidden",
   },
+
   sectionHeader: {
     display: "flex",
     alignItems: "center",
     gap: 10,
     marginBottom: 16,
+    minWidth: 0,
   },
+
   iconWrap: {
     width: 36,
     height: 36,
@@ -657,32 +696,42 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
+
   sectionTitle: {
     fontSize: 18,
     fontWeight: 700,
     color: "#0f172a",
+    lineHeight: 1.2,
   },
+
   sectionSub: {
     fontSize: 13,
     color: "#64748b",
     marginTop: 2,
+    lineHeight: 1.4,
   },
+
   list: {
     display: "flex",
     flexDirection: "column",
     gap: 10,
+    minWidth: 0,
   },
+
   todoItem: {
     display: "grid",
-    gridTemplateColumns: "20px 1fr 36px",
+    gridTemplateColumns: "20px minmax(0, 1fr) 36px",
     alignItems: "center",
     gap: 10,
     border: "1px solid #e5e7eb",
     borderRadius: 16,
     background: "#fff",
     padding: "10px 12px",
+    minWidth: 0,
   },
+
   todoInput: {
     border: "none",
     outline: "none",
@@ -690,16 +739,21 @@ const styles = {
     fontSize: 14,
     color: "#0f172a",
     minWidth: 0,
+    width: "100%",
   },
+
   addRow: {
     display: "grid",
-    gridTemplateColumns: "1fr 56px",
+    gridTemplateColumns: "minmax(0, 1fr) 56px",
     gap: 10,
     marginTop: 8,
+    minWidth: 0,
   },
+
   addRowMobile: {
-    gridTemplateColumns: "1fr 52px",
+    gridTemplateColumns: "minmax(0, 1fr) 52px",
   },
+
   textInput: {
     border: "1px solid #dbe2ea",
     borderRadius: 14,
@@ -708,7 +762,9 @@ const styles = {
     fontSize: 14,
     background: "white",
     minWidth: 0,
+    width: "100%",
   },
+
   primaryButton: {
     border: "none",
     borderRadius: 14,
@@ -718,10 +774,13 @@ const styles = {
     alignItems: "center",
     justifyContent: "center",
     cursor: "pointer",
+    flexShrink: 0,
   },
+
   primaryButtonMobile: {
     minHeight: 48,
   },
+
   iconButton: {
     width: 32,
     height: 32,
@@ -730,28 +789,41 @@ const styles = {
     background: "transparent",
     color: "#64748b",
     cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
   },
+
   mainTaskList: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
     gap: 16,
     marginTop: 18,
+    minWidth: 0,
   },
+
   mainTaskListMobile: {
     gridTemplateColumns: "1fr",
   },
+
   mainTaskCard: {
     background: "#f8fafc",
     border: "1px solid #e5e7eb",
     borderRadius: 20,
     padding: 16,
+    minWidth: 0,
+    overflow: "hidden",
   },
+
   mainTaskTop: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
+    minWidth: 0,
   },
+
   mainTaskTitle: {
     width: "100%",
     border: "none",
@@ -762,6 +834,7 @@ const styles = {
     color: "#0f172a",
     minWidth: 0,
   },
+
   taskDesc: {
     width: "100%",
     minHeight: 76,
@@ -774,15 +847,19 @@ const styles = {
     resize: "vertical",
     fontSize: 14,
     color: "#334155",
+    minWidth: 0,
   },
+
   progressInfo: {
     marginTop: 12,
     marginBottom: 8,
     display: "flex",
     justifyContent: "space-between",
+    gap: 10,
     fontSize: 13,
     color: "#475569",
   },
+
   progressOuter: {
     width: "100%",
     height: 12,
@@ -790,21 +867,26 @@ const styles = {
     background: "#e2e8f0",
     overflow: "hidden",
   },
+
   progressInner: {
     height: "100%",
     borderRadius: 999,
     background: "linear-gradient(90deg,#0f172a,#4f46e5)",
   },
+
   numberRow: {
     marginTop: 12,
     display: "flex",
     alignItems: "center",
     gap: 10,
     color: "#64748b",
+    flexWrap: "wrap",
   },
+
   numberRowMobile: {
     justifyContent: "flex-start",
   },
+
   smallNumberInput: {
     width: 80,
     border: "1px solid #dbe2ea",
@@ -812,5 +894,6 @@ const styles = {
     padding: "8px 10px",
     outline: "none",
     background: "white",
+    minWidth: 0,
   },
 };

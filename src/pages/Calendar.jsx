@@ -9,6 +9,18 @@ import {
 
 const STORAGE_KEY = "life_dashboard_calendar_v1";
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  return isMobile;
+}
+
 function getMonthMatrix(year, month) {
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -43,7 +55,7 @@ const defaultCalendarData = {
       id: crypto.randomUUID(),
       date: "2026-06-01",
       title: "论文目标完成节点",
-      note: "尽量在这之前完成主体",
+      note: "答辩",
     },
   ],
   calendarView: (() => {
@@ -67,6 +79,7 @@ function getSavedCalendarData() {
 
 export default function Calendar() {
   const [data, setData] = useState(getSavedCalendarData);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -121,7 +134,11 @@ export default function Calendar() {
 
   function shiftMonth(delta) {
     setData((prev) => {
-      const d = new Date(prev.calendarView.year, prev.calendarView.month + delta, 1);
+      const d = new Date(
+        prev.calendarView.year,
+        prev.calendarView.month + delta,
+        1
+      );
       return {
         ...prev,
         calendarView: {
@@ -135,27 +152,44 @@ export default function Calendar() {
   return (
     <div style={styles.page}>
       <div style={styles.headerCard}>
-        <div style={styles.headerTop}>
-          <div style={styles.iconWrap}>
-            <CalendarDays size={18} />
-          </div>
-          <div>
-            <div style={styles.title}>日历查询器</div>
-            <div style={styles.sub}>时间节点和月历查询</div>
+        <div
+          style={{
+            ...styles.headerTop,
+            ...(isMobile ? styles.headerTopMobile : {}),
+          }}
+        >
+          <div style={styles.headerInfo}>
+            <div style={styles.iconWrap}>
+              <CalendarDays size={18} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ ...styles.title, ...(isMobile ? styles.titleMobile : {}) }}>
+                日历查询器
+              </div>
+              <div style={styles.sub}>时间节点和月历查询</div>
+            </div>
           </div>
         </div>
 
         <div style={styles.tabsRow}>
           <button
             onClick={() => setTab("events")}
-            style={{ ...styles.tabButton, ...(tab === "events" ? styles.tabButtonActive : {}) }}
+            style={{
+              ...styles.tabButton,
+              ...(tab === "events" ? styles.tabButtonActive : {}),
+              ...(isMobile ? styles.tabButtonMobile : {}),
+            }}
           >
             时间节点
           </button>
 
           <button
             onClick={() => setTab("month")}
-            style={{ ...styles.tabButton, ...(tab === "month" ? styles.tabButtonActive : {}) }}
+            style={{
+              ...styles.tabButton,
+              ...(tab === "month" ? styles.tabButtonActive : {}),
+              ...(isMobile ? styles.tabButtonMobile : {}),
+            }}
           >
             月历查询
           </button>
@@ -163,7 +197,12 @@ export default function Calendar() {
       </div>
 
       {tab === "events" ? (
-        <div style={styles.eventsGrid}>
+        <div
+          style={{
+            ...styles.eventsGrid,
+            ...(isMobile ? styles.eventsGridMobile : {}),
+          }}
+        >
           <div style={styles.card}>
             <div style={styles.label}>查询 / 创建日期</div>
             <input
@@ -178,9 +217,7 @@ export default function Calendar() {
               在该日期创建节点
             </button>
 
-            <div style={styles.tip}>
-              当前日期节点数：{selectedDateEvents.length}
-            </div>
+            <div style={styles.tip}>当前日期节点数：{selectedDateEvents.length}</div>
           </div>
 
           <div style={styles.stack}>
@@ -190,7 +227,10 @@ export default function Calendar() {
                   <input
                     value={event.title}
                     onChange={(e) => updateEvent(event.id, "title", e.target.value)}
-                    style={styles.cardTitleInput}
+                    style={{
+                      ...styles.cardTitleInput,
+                      ...(isMobile ? styles.cardTitleInputMobile : {}),
+                    }}
                   />
                   <button
                     onClick={() => deleteEvent(event.id)}
@@ -200,8 +240,13 @@ export default function Calendar() {
                   </button>
                 </div>
 
-                <div style={styles.metaRow}>
-                  <div style={{ flex: 1 }}>
+                <div
+                  style={{
+                    ...styles.metaRow,
+                    ...(isMobile ? styles.metaRowMobile : {}),
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={styles.label}>日期</div>
                     <input
                       type="date"
@@ -211,13 +256,13 @@ export default function Calendar() {
                     />
                   </div>
 
-                  <div style={{ flex: 2 }}>
+                  <div style={{ flex: 2, minWidth: 0 }}>
                     <div style={styles.label}>备注</div>
                     <input
                       value={event.note}
                       onChange={(e) => updateEvent(event.id, "note", e.target.value)}
                       style={styles.input}
-                      placeholder="比如 考试时间 / 重要说明"
+                      placeholder="比如 考试时间 "
                     />
                   </div>
                 </div>
@@ -234,7 +279,12 @@ export default function Calendar() {
               <ChevronLeft size={18} />
             </button>
 
-            <div style={styles.calendarTitle}>
+            <div
+              style={{
+                ...styles.calendarTitle,
+                ...(isMobile ? styles.calendarTitleMobile : {}),
+              }}
+            >
               {calendarView.year} 年 {calendarView.month + 1} 月
             </div>
 
@@ -245,7 +295,13 @@ export default function Calendar() {
 
           <div style={styles.calendarGridHead}>
             {["一", "二", "三", "四", "五", "六", "日"].map((d) => (
-              <div key={d} style={styles.calendarHeadCell}>
+              <div
+                key={d}
+                style={{
+                  ...styles.calendarHeadCell,
+                  ...(isMobile ? styles.calendarHeadCellMobile : {}),
+                }}
+              >
                 {d}
               </div>
             ))}
@@ -263,6 +319,7 @@ export default function Calendar() {
                     key={i}
                     style={{
                       ...styles.calendarCell,
+                      ...(isMobile ? styles.calendarCellMobile : {}),
                       ...(cell ? {} : styles.calendarCellEmpty),
                       ...(isSelected ? styles.calendarCellSelected : {}),
                     }}
@@ -272,7 +329,14 @@ export default function Calendar() {
                   >
                     {cell ? (
                       <>
-                        <div style={styles.calendarDayNum}>{cell.getDate()}</div>
+                        <div
+                          style={{
+                            ...styles.calendarDayNum,
+                            ...(isMobile ? styles.calendarDayNumMobile : {}),
+                          }}
+                        >
+                          {cell.getDate()}
+                        </div>
                         {hasEvent ? <div style={styles.calendarDot} /> : null}
                       </>
                     ) : null}
@@ -288,9 +352,15 @@ export default function Calendar() {
             <div style={styles.stack}>
               {selectedDateEvents.length ? (
                 selectedDateEvents.map((e) => (
-                  <div key={e.id} style={styles.eventMini}>
-                    <span>{e.title}</span>
-                    <strong>{e.note || "无备注"}</strong>
+                  <div
+                    key={e.id}
+                    style={{
+                      ...styles.eventMini,
+                      ...(isMobile ? styles.eventMiniMobile : {}),
+                    }}
+                  >
+                    <span style={styles.eventMiniTitle}>{e.title}</span>
+                    <strong style={styles.eventMiniNote}>{e.note || "无备注"}</strong>
                   </div>
                 ))
               ) : (
@@ -309,20 +379,37 @@ const styles = {
     display: "flex",
     flexDirection: "column",
     gap: 20,
+    minWidth: 0,
   },
+
   headerCard: {
     background: "rgba(255,255,255,0.9)",
     border: "1px solid #e5e7eb",
     borderRadius: 24,
     padding: 20,
     boxShadow: "0 10px 28px rgba(15,23,42,0.05)",
+    minWidth: 0,
   },
+
   headerTop: {
     display: "flex",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: 12,
     marginBottom: 16,
   },
+
+  headerTopMobile: {
+    alignItems: "flex-start",
+  },
+
+  headerInfo: {
+    display: "flex",
+    alignItems: "center",
+    gap: 12,
+    minWidth: 0,
+  },
+
   iconWrap: {
     width: 38,
     height: 38,
@@ -332,22 +419,33 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
+
   title: {
     fontSize: 24,
     fontWeight: 800,
     color: "#0f172a",
+    lineHeight: 1.2,
   },
+
+  titleMobile: {
+    fontSize: 20,
+  },
+
   sub: {
     fontSize: 13,
     color: "#64748b",
     marginTop: 4,
+    lineHeight: 1.4,
   },
+
   tabsRow: {
     display: "flex",
     gap: 10,
     flexWrap: "wrap",
   },
+
   tabButton: {
     border: "1px solid #cbd5e1",
     background: "white",
@@ -360,35 +458,56 @@ const styles = {
     fontWeight: 700,
     cursor: "pointer",
   },
+
   tabButtonActive: {
     background: "#0f172a",
     color: "white",
     border: "1px solid #0f172a",
   },
+
+  tabButtonMobile: {
+    flex: 1,
+    justifyContent: "center",
+    minWidth: 0,
+  },
+
   eventsGrid: {
     display: "grid",
-    gridTemplateColumns: "280px 1fr",
+    gridTemplateColumns: "280px minmax(0, 1fr)",
     gap: 16,
+    minWidth: 0,
   },
+
+  eventsGridMobile: {
+    gridTemplateColumns: "1fr",
+  },
+
   stack: {
     display: "flex",
     flexDirection: "column",
     gap: 14,
+    minWidth: 0,
   },
+
   card: {
     background: "rgba(255,255,255,0.92)",
     border: "1px solid #e5e7eb",
     borderRadius: 20,
     padding: 18,
     boxShadow: "0 10px 28px rgba(15,23,42,0.04)",
+    minWidth: 0,
+    overflow: "hidden",
   },
+
   cardTop: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
     marginBottom: 12,
+    minWidth: 0,
   },
+
   cardTitleInput: {
     width: "100%",
     border: "none",
@@ -397,12 +516,19 @@ const styles = {
     fontSize: 20,
     fontWeight: 800,
     color: "#0f172a",
+    minWidth: 0,
   },
+
+  cardTitleInputMobile: {
+    fontSize: 18,
+  },
+
   label: {
     fontSize: 13,
     color: "#64748b",
     marginBottom: 6,
   },
+
   input: {
     width: "100%",
     border: "1px solid #dbe2ea",
@@ -411,7 +537,9 @@ const styles = {
     fontSize: 14,
     outline: "none",
     background: "white",
+    minWidth: 0,
   },
+
   addButton: {
     marginTop: 14,
     width: "100%",
@@ -427,15 +555,25 @@ const styles = {
     gap: 8,
     cursor: "pointer",
   },
+
   tip: {
     marginTop: 12,
     fontSize: 13,
     color: "#64748b",
+    lineHeight: 1.5,
+    wordBreak: "break-word",
   },
+
   metaRow: {
     display: "flex",
     gap: 12,
+    minWidth: 0,
   },
+
+  metaRowMobile: {
+    flexDirection: "column",
+  },
+
   iconButton: {
     width: 32,
     height: 32,
@@ -447,36 +585,54 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
+
   calendarHeader: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 10,
     marginBottom: 12,
   },
+
   calendarTitle: {
     fontSize: 18,
     fontWeight: 800,
     color: "#0f172a",
+    textAlign: "center",
   },
+
+  calendarTitleMobile: {
+    fontSize: 16,
+  },
+
   calendarGridHead: {
     display: "grid",
-    gridTemplateColumns: "repeat(7, 1fr)",
+    gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
     gap: 8,
     marginBottom: 8,
   },
+
   calendarHeadCell: {
     textAlign: "center",
     fontSize: 13,
     color: "#64748b",
     fontWeight: 700,
+    minWidth: 0,
   },
+
+  calendarHeadCellMobile: {
+    fontSize: 12,
+  },
+
   calendarGridBody: {
     display: "grid",
-    gridTemplateColumns: "repeat(7, 1fr)",
+    gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
     gap: 8,
     marginBottom: 8,
   },
+
   calendarCell: {
     minHeight: 78,
     border: "1px solid #e5e7eb",
@@ -485,20 +641,35 @@ const styles = {
     padding: 8,
     cursor: "pointer",
     position: "relative",
+    minWidth: 0,
   },
+
+  calendarCellMobile: {
+    minHeight: 52,
+    padding: 6,
+    borderRadius: 12,
+  },
+
   calendarCellEmpty: {
     background: "#f8fafc",
     cursor: "default",
   },
+
   calendarCellSelected: {
     border: "1px solid #4f46e5",
     boxShadow: "0 0 0 2px rgba(79,70,229,0.12)",
   },
+
   calendarDayNum: {
     fontSize: 14,
     fontWeight: 700,
     color: "#0f172a",
   },
+
+  calendarDayNumMobile: {
+    fontSize: 13,
+  },
+
   calendarDot: {
     width: 8,
     height: 8,
@@ -508,6 +679,7 @@ const styles = {
     bottom: 10,
     right: 10,
   },
+
   eventMini: {
     display: "flex",
     justifyContent: "space-between",
@@ -518,5 +690,20 @@ const styles = {
     padding: "12px 14px",
     fontSize: 14,
     gap: 12,
+    minWidth: 0,
+  },
+
+  eventMiniMobile: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+  },
+
+  eventMiniTitle: {
+    wordBreak: "break-word",
+  },
+
+  eventMiniNote: {
+    color: "#0f172a",
+    wordBreak: "break-word",
   },
 };

@@ -3,6 +3,18 @@ import { Dumbbell, Utensils, Flame, Plus, Trash2 } from "lucide-react";
 
 const STORAGE_KEY = "life_dashboard_fitness_v1";
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  return isMobile;
+}
+
 const FOOD_DB = {
   鸡胸肉: 165,
   鸡蛋: 70,
@@ -64,6 +76,7 @@ function getSavedFitnessData() {
 
 export default function Fitness() {
   const [data, setData] = useState(getSavedFitnessData);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -203,8 +216,10 @@ export default function Fitness() {
           <div style={styles.iconWrap}>
             <Dumbbell size={18} />
           </div>
-          <div>
-            <div style={styles.title}>健身管理器</div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ ...styles.title, ...(isMobile ? styles.titleMobile : {}) }}>
+              健身管理器
+            </div>
             <div style={styles.sub}>训练计划、食谱安排、热量查询都放在这里</div>
           </div>
         </div>
@@ -212,7 +227,11 @@ export default function Fitness() {
         <div style={styles.tabsRow}>
           <button
             onClick={() => setTab("plan")}
-            style={{ ...styles.tabButton, ...(tab === "plan" ? styles.tabButtonActive : {}) }}
+            style={{
+              ...styles.tabButton,
+              ...(tab === "plan" ? styles.tabButtonActive : {}),
+              ...(isMobile ? styles.tabButtonMobile : {}),
+            }}
           >
             <Dumbbell size={16} />
             训练计划
@@ -220,7 +239,11 @@ export default function Fitness() {
 
           <button
             onClick={() => setTab("meal")}
-            style={{ ...styles.tabButton, ...(tab === "meal" ? styles.tabButtonActive : {}) }}
+            style={{
+              ...styles.tabButton,
+              ...(tab === "meal" ? styles.tabButtonActive : {}),
+              ...(isMobile ? styles.tabButtonMobile : {}),
+            }}
           >
             <Utensils size={16} />
             食谱安排
@@ -228,7 +251,11 @@ export default function Fitness() {
 
           <button
             onClick={() => setTab("food")}
-            style={{ ...styles.tabButton, ...(tab === "food" ? styles.tabButtonActive : {}) }}
+            style={{
+              ...styles.tabButton,
+              ...(tab === "food" ? styles.tabButtonActive : {}),
+              ...(isMobile ? styles.tabButtonMobile : {}),
+            }}
           >
             <Flame size={16} />
             热量查询
@@ -238,7 +265,13 @@ export default function Fitness() {
 
       {tab === "plan" ? (
         <div style={styles.section}>
-          <button style={styles.addButtonInline} onClick={addWorkoutDay}>
+          <button
+            style={{
+              ...styles.addButtonInline,
+              ...(isMobile ? styles.addButtonInlineMobile : {}),
+            }}
+            onClick={addWorkoutDay}
+          >
             <Plus size={16} />
             新增训练日
           </button>
@@ -250,7 +283,10 @@ export default function Fitness() {
                   <input
                     value={day.day}
                     onChange={(e) => updateWorkoutDay(day.id, "day", e.target.value)}
-                    style={styles.cardTitleInput}
+                    style={{
+                      ...styles.cardTitleInput,
+                      ...(isMobile ? styles.cardTitleInputMobile : {}),
+                    }}
                   />
                   <button
                     onClick={() => deleteWorkoutDay(day.id)}
@@ -262,7 +298,13 @@ export default function Fitness() {
 
                 <div style={styles.stack}>
                   {day.items.map((item) => (
-                    <div key={item.id} style={styles.workoutRow}>
+                    <div
+                      key={item.id}
+                      style={{
+                        ...styles.workoutRow,
+                        ...(isMobile ? styles.workoutRowMobile : {}),
+                      }}
+                    >
                       <input
                         value={item.name}
                         onChange={(e) =>
@@ -311,7 +353,13 @@ export default function Fitness() {
 
       {tab === "meal" ? (
         <div style={styles.section}>
-          <button style={styles.addButtonInline} onClick={addMeal}>
+          <button
+            style={{
+              ...styles.addButtonInline,
+              ...(isMobile ? styles.addButtonInlineMobile : {}),
+            }}
+            onClick={addMeal}
+          >
             <Plus size={16} />
             新增餐次
           </button>
@@ -323,7 +371,10 @@ export default function Fitness() {
                   <input
                     value={meal.meal}
                     onChange={(e) => updateMeal(meal.id, "meal", e.target.value)}
-                    style={styles.cardTitleInput}
+                    style={{
+                      ...styles.cardTitleInput,
+                      ...(isMobile ? styles.cardTitleInputMobile : {}),
+                    }}
                   />
                   <button
                     onClick={() => deleteMeal(meal.id)}
@@ -346,7 +397,12 @@ export default function Fitness() {
       ) : null}
 
       {tab === "food" ? (
-        <div style={styles.foodGrid}>
+        <div
+          style={{
+            ...styles.foodGrid,
+            ...(isMobile ? styles.foodGridMobile : {}),
+          }}
+        >
           <div style={styles.card}>
             <div style={styles.label}>常见食物名</div>
             <input
@@ -375,7 +431,14 @@ export default function Fitness() {
               {foodCal !== null ? (
                 <>
                   <div style={styles.resultLabel}>估算热量</div>
-                  <div style={styles.resultValue}>{foodCal} kcal</div>
+                  <div
+                    style={{
+                      ...styles.resultValue,
+                      ...(isMobile ? styles.resultValueMobile : {}),
+                    }}
+                  >
+                    {foodCal} kcal
+                  </div>
                   <div style={styles.resultSub}>
                     按 {foodQuery.grams}g {foodQuery.keyword} 估算
                   </div>
@@ -391,8 +454,8 @@ export default function Fitness() {
             <div style={styles.stack}>
               {Object.entries(FOOD_DB).map(([k, v]) => (
                 <div key={k} style={styles.foodItem}>
-                  <span>{k}</span>
-                  <strong>{v} kcal</strong>
+                  <span style={styles.foodName}>{k}</span>
+                  <strong style={styles.foodCal}>{v} kcal</strong>
                 </div>
               ))}
             </div>
@@ -408,20 +471,26 @@ const styles = {
     display: "flex",
     flexDirection: "column",
     gap: 20,
+    minWidth: 0,
   },
+
   headerCard: {
     background: "rgba(255,255,255,0.9)",
     border: "1px solid #e5e7eb",
     borderRadius: 24,
     padding: 20,
     boxShadow: "0 10px 28px rgba(15,23,42,0.05)",
+    minWidth: 0,
   },
+
   headerTop: {
     display: "flex",
     alignItems: "center",
     gap: 12,
     marginBottom: 16,
+    minWidth: 0,
   },
+
   iconWrap: {
     width: 38,
     height: 38,
@@ -431,22 +500,33 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
+
   title: {
     fontSize: 24,
     fontWeight: 800,
     color: "#0f172a",
+    lineHeight: 1.2,
   },
+
+  titleMobile: {
+    fontSize: 20,
+  },
+
   sub: {
     fontSize: 13,
     color: "#64748b",
     marginTop: 4,
+    lineHeight: 1.4,
   },
+
   tabsRow: {
     display: "flex",
     gap: 10,
     flexWrap: "wrap",
   },
+
   tabButton: {
     border: "1px solid #cbd5e1",
     background: "white",
@@ -459,16 +539,26 @@ const styles = {
     fontWeight: 700,
     cursor: "pointer",
   },
+
   tabButtonActive: {
     background: "#0f172a",
     color: "white",
     border: "1px solid #0f172a",
   },
+
+  tabButtonMobile: {
+    flex: 1,
+    justifyContent: "center",
+    minWidth: 0,
+  },
+
   section: {
     display: "flex",
     flexDirection: "column",
     gap: 16,
+    minWidth: 0,
   },
+
   addButtonInline: {
     alignSelf: "flex-start",
     border: "none",
@@ -482,25 +572,38 @@ const styles = {
     gap: 8,
     cursor: "pointer",
   },
+
+  addButtonInlineMobile: {
+    alignSelf: "stretch",
+    justifyContent: "center",
+  },
+
   stack: {
     display: "flex",
     flexDirection: "column",
     gap: 14,
+    minWidth: 0,
   },
+
   card: {
     background: "rgba(255,255,255,0.92)",
     border: "1px solid #e5e7eb",
     borderRadius: 20,
     padding: 18,
     boxShadow: "0 10px 28px rgba(15,23,42,0.04)",
+    minWidth: 0,
+    overflow: "hidden",
   },
+
   cardTop: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
     marginBottom: 12,
+    minWidth: 0,
   },
+
   cardTitleInput: {
     width: "100%",
     border: "none",
@@ -509,13 +612,26 @@ const styles = {
     fontSize: 20,
     fontWeight: 800,
     color: "#0f172a",
+    minWidth: 0,
   },
+
+  cardTitleInputMobile: {
+    fontSize: 18,
+  },
+
   workoutRow: {
     display: "grid",
     gridTemplateColumns: "1.2fr 0.8fr 0.8fr 36px",
     gap: 10,
     alignItems: "center",
+    minWidth: 0,
   },
+
+  workoutRowMobile: {
+    gridTemplateColumns: "1fr",
+    gap: 8,
+  },
+
   input: {
     width: "100%",
     border: "1px solid #dbe2ea",
@@ -524,7 +640,9 @@ const styles = {
     fontSize: 14,
     outline: "none",
     background: "white",
+    minWidth: 0,
   },
+
   textarea: {
     width: "100%",
     minHeight: 90,
@@ -536,7 +654,9 @@ const styles = {
     resize: "vertical",
     fontSize: 14,
     color: "#334155",
+    minWidth: 0,
   },
+
   iconButton: {
     width: 32,
     height: 32,
@@ -545,7 +665,12 @@ const styles = {
     background: "transparent",
     color: "#64748b",
     cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
   },
+
   secondaryButton: {
     marginTop: 12,
     width: "100%",
@@ -557,16 +682,24 @@ const styles = {
     fontWeight: 600,
     cursor: "pointer",
   },
+
   foodGrid: {
     display: "grid",
-    gridTemplateColumns: "1fr 260px",
+    gridTemplateColumns: "minmax(0, 1fr) 260px",
     gap: 16,
+    minWidth: 0,
   },
+
+  foodGridMobile: {
+    gridTemplateColumns: "1fr",
+  },
+
   label: {
     fontSize: 13,
     color: "#64748b",
     marginBottom: 6,
   },
+
   resultBox: {
     marginTop: 18,
     background: "#eef2ff",
@@ -574,27 +707,39 @@ const styles = {
     borderRadius: 18,
     padding: 16,
   },
+
   resultLabel: {
     fontSize: 13,
     color: "#64748b",
   },
+
   resultValue: {
     marginTop: 8,
     fontSize: 30,
     fontWeight: 800,
     color: "#0f172a",
+    wordBreak: "break-word",
   },
+
+  resultValueMobile: {
+    fontSize: 24,
+  },
+
   resultSub: {
     marginTop: 6,
     fontSize: 13,
     color: "#64748b",
+    lineHeight: 1.5,
+    wordBreak: "break-word",
   },
+
   smallTitle: {
     fontSize: 16,
     fontWeight: 700,
     marginBottom: 12,
     color: "#0f172a",
   },
+
   foodItem: {
     display: "flex",
     justifyContent: "space-between",
@@ -605,5 +750,14 @@ const styles = {
     padding: "12px 14px",
     fontSize: 14,
     gap: 12,
+    minWidth: 0,
+  },
+
+  foodName: {
+    wordBreak: "break-word",
+  },
+
+  foodCal: {
+    flexShrink: 0,
   },
 };
