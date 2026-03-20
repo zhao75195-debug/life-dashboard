@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   House,
@@ -13,6 +12,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+
 import Home from "./pages/Home";
 import Calendar from "./pages/Calendar";
 import Diary from "./pages/Diary";
@@ -91,7 +91,12 @@ export default function App() {
   }
 
   return (
-    <div style={styles.app}>
+    <div
+      style={{
+        ...styles.app,
+        ...(isMobile ? styles.appMobile : {}),
+      }}
+    >
       {!isMobile ? (
         <aside style={styles.sidebar}>
           <div style={styles.sidebarTop}>
@@ -218,6 +223,11 @@ const styles = {
     background:
       "linear-gradient(180deg, rgba(248,250,252,1) 0%, rgba(241,245,249,1) 100%)",
   },
+
+  appMobile: {
+    gridTemplateColumns: "1fr",
+  },
+
   sidebar: {
     borderRight: "1px solid #e5e7eb",
     background: "rgba(255,255,255,0.82)",
@@ -228,11 +238,14 @@ const styles = {
     height: "100vh",
     overflowY: "auto",
   },
+
   sidebarTop: {
     display: "flex",
     alignItems: "center",
     gap: 12,
+    minWidth: 0,
   },
+
   logoBox: {
     width: 42,
     height: 42,
@@ -246,24 +259,28 @@ const styles = {
     fontSize: 18,
     flexShrink: 0,
   },
+
   sidebarTitle: {
     fontSize: 17,
     fontWeight: 800,
     color: "#0f172a",
     lineHeight: 1.2,
   },
+
   sidebarSub: {
     marginTop: 4,
     fontSize: 12,
     color: "#64748b",
     lineHeight: 1.3,
   },
+
   nav: {
     marginTop: 24,
     display: "flex",
     flexDirection: "column",
     gap: 10,
   },
+
   navButton: {
     width: "100%",
     border: "1px solid #e5e7eb",
@@ -277,20 +294,26 @@ const styles = {
     fontWeight: 700,
     textAlign: "left",
   },
+
   navButtonActive: {
     background: "#0f172a",
     color: "white",
     border: "1px solid #0f172a",
     boxShadow: "0 10px 24px rgba(15,23,42,0.16)",
   },
+
   main: {
     minWidth: 0,
+    width: "100%",
     padding: 24,
     overflowX: "hidden",
   },
+
   mainMobile: {
-    padding: "76px 14px 20px",
+    width: "100%",
+    padding: "76px 12px 20px",
   },
+
   mobileTopBar: {
     position: "fixed",
     top: 0,
@@ -304,8 +327,9 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: 12,
-    padding: "0 14px",
+    padding: "0 12px",
   },
+
   mobileMenuButton: {
     width: 38,
     height: 38,
@@ -318,21 +342,25 @@ const styles = {
     justifyContent: "center",
     flexShrink: 0,
   },
+
   mobileTitleWrap: {
     minWidth: 0,
   },
+
   mobileTitle: {
     fontSize: 16,
     fontWeight: 800,
     color: "#0f172a",
     lineHeight: 1.2,
   },
+
   mobileSub: {
     marginTop: 2,
     fontSize: 11,
     color: "#64748b",
     lineHeight: 1.2,
   },
+
   mobileOverlay: {
     position: "fixed",
     inset: 0,
@@ -340,6 +368,7 @@ const styles = {
     zIndex: 100,
     display: "flex",
   },
+
   mobileDrawer: {
     width: "82%",
     maxWidth: 320,
@@ -350,12 +379,14 @@ const styles = {
     boxShadow: "10px 0 30px rgba(15,23,42,0.16)",
     overflowY: "auto",
   },
+
   mobileDrawerTop: {
     display: "flex",
     alignItems: "flex-start",
     justifyContent: "space-between",
     gap: 12,
   },
+
   mobileCloseButton: {
     width: 38,
     height: 38,
