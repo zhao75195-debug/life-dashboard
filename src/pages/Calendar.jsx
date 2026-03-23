@@ -7,7 +7,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-const STORAGE_KEY = "life_dashboard_calendar_v1";
+const STORAGE_KEY = "life_dashboard_calendar_v2";
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
@@ -19,6 +19,14 @@ function useIsMobile() {
   }, []);
 
   return isMobile;
+}
+
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
+
+function toLocalDateKey(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function getMonthMatrix(year, month) {
@@ -43,19 +51,23 @@ function getMonthMatrix(year, month) {
 
 const defaultCalendarData = {
   tab: "events",
-  selectedDate: new Date().toISOString().slice(0, 10),
+  selectedDate: toLocalDateKey(new Date()),
   events: [
     {
       id: crypto.randomUUID(),
-      date: "2026-06-13",
-      title: "六级考试",
-      note: "15:00 - 17:25",
+      date: "2026-03-24",
+      title: "新东方宣讲会",
+      startTime: "14:30",
+      endTime: "",
+      note: "下午两点半",
     },
     {
       id: crypto.randomUUID(),
-      date: "2026-06-01",
-      title: "论文目标完成节点",
-      note: "答辩",
+      date: "2026-03-24",
+      title: "密码学课程",
+      startTime: "16:00",
+      endTime: "18:00",
+      note: "下午4-6",
     },
   ],
   calendarView: (() => {
@@ -67,14 +79,45 @@ const defaultCalendarData = {
   })(),
 };
 
+function normalizeCalendarData(parsed) {
+  const base = parsed && typeof parsed === "object" ? parsed : {};
+  const events = Array.isArray(base.events) ? base.events : defaultCalendarData.events;
+
+  return {
+    tab: base.tab === "month" ? "month" : "events",
+    selectedDate: typeof base.selectedDate === "string" ? base.selectedDate : defaultCalendarData.selectedDate,
+    events: events.map((e) => ({
+      id: e.id || crypto.randomUUID(),
+      date: e.date || defaultCalendarData.selectedDate,
+      title: e.title || "新的时间节点",
+      startTime: e.startTime || "",
+      endTime: e.endTime || "",
+      note: e.note || "",
+    })),
+    calendarView:
+      base.calendarView &&
+      typeof base.calendarView.year === "number" &&
+      typeof base.calendarView.month === "number"
+        ? base.calendarView
+        : defaultCalendarData.calendarView,
+  };
+}
+
 function getSavedCalendarData() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return defaultCalendarData;
+
   try {
-    return JSON.parse(raw);
+    return normalizeCalendarData(JSON.parse(raw));
   } catch {
     return defaultCalendarData;
   }
+}
+
+function formatEventTime(event) {
+  if (event.startTime && event.endTime) return `${event.startTime}-${event.endTime}`;
+  if (event.startTime) return event.startTime;
+  return "全天";
 }
 
 export default function Calendar() {
@@ -88,12 +131,34 @@ export default function Calendar() {
   const { tab, selectedDate, events, calendarView } = data;
 
   const selectedDateEvents = useMemo(() => {
-    return events.filter((e) => e.date === selectedDate);
+    return events
+      .filter((e) => e.date === selectedDate)
+      .sort((a, b) => {
+        const ta = a.startTime || "99:99";
+        const tb = b.startTime || "99:99";
+        return ta.localeCompare(tb);
+      });
   }, [events, selectedDate]);
 
   const monthRows = useMemo(() => {
     return getMonthMatrix(calendarView.year, calendarView.month);
   }, [calendarView]);
+
+  const eventsByDate = useMemo(() => {
+    const map = {};
+    for (const event of events) {
+      if (!map[event.date]) map[event.date] = [];
+      map[event.date].push(event);
+    }
+    Object.keys(map).forEach((key) => {
+      map[key].sort((a, b) => {
+        const ta = a.startTime || "99:99";
+        const tb = b.startTime || "99:99";
+        return ta.localeCompare(tb);
+      });
+    });
+    return map;
+  }, [events]);
 
   function setTab(tabName) {
     setData((prev) => ({ ...prev, tab: tabName }));
@@ -108,11 +173,14 @@ export default function Calendar() {
       id: crypto.randomUUID(),
       date: selectedDate,
       title: "新的时间节点",
+      startTime: "",
+      endTime: "",
       note: "",
     };
     setData((prev) => ({
       ...prev,
       events: [newEvent, ...prev.events],
+      tab: "events",
     }));
   }
 
@@ -134,11 +202,7 @@ export default function Calendar() {
 
   function shiftMonth(delta) {
     setData((prev) => {
-      const d = new Date(
-        prev.calendarView.year,
-        prev.calendarView.month + delta,
-        1
-      );
+      const d = new Date(prev.calendarView.year, prev.calendarView.month + delta, 1);
       return {
         ...prev,
         calendarView: {
@@ -164,9 +228,9 @@ export default function Calendar() {
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ ...styles.title, ...(isMobile ? styles.titleMobile : {}) }}>
-                日历查询器
+                日历 / 时间节点
               </div>
-              <div style={styles.sub}>时间节点和月历查询</div>
+              <div style={styles.sub}>按日期查看，支持具体开始时间与结束时间</div>
             </div>
           </div>
         </div>
@@ -180,7 +244,7 @@ export default function Calendar() {
               ...(isMobile ? styles.tabButtonMobile : {}),
             }}
           >
-            时间节点
+            事件编辑
           </button>
 
           <button
@@ -191,7 +255,7 @@ export default function Calendar() {
               ...(isMobile ? styles.tabButtonMobile : {}),
             }}
           >
-            月历查询
+            月历视图
           </button>
         </div>
       </div>
@@ -214,10 +278,10 @@ export default function Calendar() {
 
             <button style={styles.addButton} onClick={addEvent}>
               <Plus size={16} />
-              在该日期创建节点
+              在该日期创建事件
             </button>
 
-            <div style={styles.tip}>当前日期节点数：{selectedDateEvents.length}</div>
+            <div style={styles.tip}>当前日期事件数：{selectedDateEvents.length}</div>
           </div>
 
           <div style={styles.stack}>
@@ -256,15 +320,35 @@ export default function Calendar() {
                     />
                   </div>
 
-                  <div style={{ flex: 2, minWidth: 0 }}>
-                    <div style={styles.label}>备注</div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={styles.label}>开始时间</div>
                     <input
-                      value={event.note}
-                      onChange={(e) => updateEvent(event.id, "note", e.target.value)}
+                      type="time"
+                      value={event.startTime}
+                      onChange={(e) => updateEvent(event.id, "startTime", e.target.value)}
                       style={styles.input}
-                      placeholder="比如 考试时间 "
                     />
                   </div>
+
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={styles.label}>结束时间</div>
+                    <input
+                      type="time"
+                      value={event.endTime}
+                      onChange={(e) => updateEvent(event.id, "endTime", e.target.value)}
+                      style={styles.input}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ marginTop: 12 }}>
+                  <div style={styles.label}>备注</div>
+                  <input
+                    value={event.note}
+                    onChange={(e) => updateEvent(event.id, "note", e.target.value)}
+                    style={styles.input}
+                    placeholder="比如：下午两点半 / 下午4-6 / 地点说明"
+                  />
                 </div>
               </div>
             ))}
@@ -310,8 +394,8 @@ export default function Calendar() {
           {monthRows.map((row, idx) => (
             <div key={idx} style={styles.calendarGridBody}>
               {row.map((cell, i) => {
-                const dateStr = cell ? cell.toISOString().slice(0, 10) : "";
-                const hasEvent = cell && events.some((e) => e.date === dateStr);
+                const dateStr = cell ? toLocalDateKey(cell) : "";
+                const dayEvents = cell ? eventsByDate[dateStr] || [] : [];
                 const isSelected = dateStr === selectedDate;
 
                 return (
@@ -324,7 +408,10 @@ export default function Calendar() {
                       ...(isSelected ? styles.calendarCellSelected : {}),
                     }}
                     onClick={() => {
-                      if (cell) setSelectedDate(dateStr);
+                      if (cell) {
+                        setSelectedDate(dateStr);
+                        setTab("events");
+                      }
                     }}
                   >
                     {cell ? (
@@ -337,7 +424,21 @@ export default function Calendar() {
                         >
                           {cell.getDate()}
                         </div>
-                        {hasEvent ? <div style={styles.calendarDot} /> : null}
+
+                        <div style={styles.cellEvents}>
+                          {dayEvents.slice(0, 2).map((event) => (
+                            <div key={event.id} style={styles.cellEventItem}>
+                              <span style={styles.cellEventTime}>
+                                {event.startTime || "全天"}
+                              </span>
+                              <span style={styles.cellEventTitle}>{event.title}</span>
+                            </div>
+                          ))}
+
+                          {dayEvents.length > 2 ? (
+                            <div style={styles.moreText}>+{dayEvents.length - 2} 条</div>
+                          ) : null}
+                        </div>
                       </>
                     ) : null}
                   </div>
@@ -359,12 +460,15 @@ export default function Calendar() {
                       ...(isMobile ? styles.eventMiniMobile : {}),
                     }}
                   >
-                    <span style={styles.eventMiniTitle}>{e.title}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={styles.eventMiniTitle}>{e.title}</div>
+                      <div style={styles.eventMiniSub}>{formatEventTime(e)}</div>
+                    </div>
                     <strong style={styles.eventMiniNote}>{e.note || "无备注"}</strong>
                   </div>
                 ))
               ) : (
-                <div style={styles.tip}>该日期暂无时间节点。</div>
+                <div style={styles.tip}>该日期暂无事件。</div>
               )}
             </div>
           </div>
@@ -634,7 +738,7 @@ const styles = {
   },
 
   calendarCell: {
-    minHeight: 78,
+    minHeight: 110,
     border: "1px solid #e5e7eb",
     borderRadius: 14,
     background: "white",
@@ -642,10 +746,12 @@ const styles = {
     cursor: "pointer",
     position: "relative",
     minWidth: 0,
+    display: "flex",
+    flexDirection: "column",
   },
 
   calendarCellMobile: {
-    minHeight: 52,
+    minHeight: 78,
     padding: 6,
     borderRadius: 12,
   },
@@ -664,20 +770,48 @@ const styles = {
     fontSize: 14,
     fontWeight: 700,
     color: "#0f172a",
+    marginBottom: 6,
   },
 
   calendarDayNumMobile: {
     fontSize: 13,
+    marginBottom: 4,
   },
 
-  calendarDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 999,
-    background: "#4f46e5",
-    position: "absolute",
-    bottom: 10,
-    right: 10,
+  cellEvents: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 4,
+    minWidth: 0,
+  },
+
+  cellEventItem: {
+    display: "flex",
+    gap: 4,
+    alignItems: "center",
+    minWidth: 0,
+    fontSize: 11,
+    background: "#eef2ff",
+    color: "#3730a3",
+    borderRadius: 8,
+    padding: "3px 5px",
+  },
+
+  cellEventTime: {
+    flexShrink: 0,
+    fontWeight: 700,
+  },
+
+  cellEventTitle: {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  },
+
+  moreText: {
+    fontSize: 11,
+    color: "#64748b",
+    marginTop: 2,
   },
 
   eventMini: {
@@ -699,7 +833,15 @@ const styles = {
   },
 
   eventMiniTitle: {
+    fontWeight: 700,
+    color: "#0f172a",
     wordBreak: "break-word",
+  },
+
+  eventMiniSub: {
+    marginTop: 4,
+    fontSize: 12,
+    color: "#64748b",
   },
 
   eventMiniNote: {
